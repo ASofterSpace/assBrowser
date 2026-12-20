@@ -2149,14 +2149,33 @@ public class ServerRequestHandler extends WebServerRequestHandler {
 				}
 			}
 			if (!foundOne) {
+				// for potentially 1 missing image, check all extensions
+				int assumeMissing = 1;
 				for (String curImgExt : IMAGE_EXTENSIONS) {
-					String curName = baseFileName + "_" + (curImgNum+1) + "." + curImgExt;
+					String curName = baseFileName + "_" + (curImgNum+assumeMissing) + "." + curImgExt;
 					File imageFile = new File(folder, curName);
 					if (imageFile.exists()) {
 						foundMissing = true;
 						missingStrBuilder.append("<div class='line'>");
 						missingStrBuilder.append("Image number " + curImgNum + " is missing, even though image " +
-							(curImgNum+1) + " exists!");
+							(curImgNum+assumeMissing) + " exists!");
+						missingStrBuilder.append("</div>");
+						break;
+					}
+				}
+
+				// for potentially 124 missing images, check just .jpg as it is the most common
+				final int CHECK_SO_MANY_FOR_MISSING = 124;
+				assumeMissing++;
+				for (; assumeMissing < CHECK_SO_MANY_FOR_MISSING; assumeMissing++) {
+					String curImgExt = "jpg";
+					String curName = baseFileName + "_" + (curImgNum+assumeMissing) + "." + curImgExt;
+					File imageFile = new File(folder, curName);
+					if (imageFile.exists()) {
+						foundMissing = true;
+						missingStrBuilder.append("<div class='line'>");
+						missingStrBuilder.append("Image number " + curImgNum + " is missing, even though image " +
+							(curImgNum+assumeMissing) + " exists!");
 						missingStrBuilder.append("</div>");
 						break;
 					}
